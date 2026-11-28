@@ -8,6 +8,7 @@ import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import ConnectionBanner from "../Components/Elements/ConnectionBanner";
 import ToastHost from "../Components/Elements/ToastHost";
+import UpdateDialog from "../Components/Elements/UpdateDialog";
 import { AuthProvider } from "@shared/Context/AuthContext";
 import { SettingsProvider } from "@shared/Context/SettingsContext";
 import { TerritoryProvider } from "@shared/Context/TerritoryContext";
@@ -96,6 +97,7 @@ const Shell = () => {
                     <Stack.Screen name="+not-found" />
                 </Stack>
                 <ConnectionBanner />
+                <UpdateDialog />
                 <ToastHost />
             </View>
         </ThemeProvider>

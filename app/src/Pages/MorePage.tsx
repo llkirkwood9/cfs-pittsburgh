@@ -13,6 +13,7 @@ import { ThemeChoices } from "@shared/Lib/Themes";
 import { cx } from "../Lib/ClassNames";
 import { GetServerUrl } from "../Lib/Server";
 import { ScreenLinks } from "../Lib/ScreenLinks";
+import { ShowUpdate, useAppUpdate } from "../Lib/AppUpdate";
 import { APP_VERSION } from "../Lib/Version";
 import { CanOpen, MenuIcons, MenuScreens, Screens } from "@shared/Lib/Screens";
 
@@ -90,6 +91,7 @@ const MorePage = () => {
     const { theme, setTheme } = useTheme();
     const [showSizes, setShowSizes] = useState<boolean>(false);
     const [changingPassword, setChangingPassword] = useState<boolean>(false);
+    const update = useAppUpdate();
 
     const visible = items.filter((item) => CanOpen(item.screen, user?.role));
 
@@ -117,6 +119,17 @@ const MorePage = () => {
                         </Text>
                     </View>
                 </View>
+
+                {update.available && (
+                    <Group>
+                        <Row
+                            icon="fa-solid fa-circle-arrow-up"
+                            label={`Update available - version ${update.available.version}`}
+                            onPress={ShowUpdate}
+                            last
+                        />
+                    </Group>
+                )}
 
                 {visible.length > 0 && (
                     <Group>
