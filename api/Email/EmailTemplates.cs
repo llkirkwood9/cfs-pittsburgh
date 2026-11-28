@@ -197,6 +197,35 @@ namespace api.Email
         /// <returns>The file name.</returns>
         public static string ReceiptAttachmentName(Order order) => $"CFS-Receipt-{order.OrderNumber}.pdf";
 
+        /// <summary>
+        /// The "What to expect when receiving your new mattress" page, sent as its own attachment
+        /// with the receipt of any sale that has a mattress in it.
+        /// </summary>
+        public const string MattressGuideAttachmentName = "What-To-Expect-New-Mattress.pdf";
+
+        private static readonly Lazy<byte[]> MattressGuideBytes = new(() =>
+        {
+            using var stream = typeof(EmailTemplates).Assembly.GetManifestResourceStream("NewMattressWhatToExpect.pdf")
+                ?? throw new InvalidOperationException("The new-mattress page is missing from the build.");
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            return copy.ToArray();
+        });
+
+        /// <summary>
+        /// The new-mattress page as a PDF.
+        /// </summary>
+        public static byte[] MattressGuidePdf => MattressGuideBytes.Value;
+
+        /// <summary>
+        /// Whether a sale includes a mattress - chosen, or included in a bundle - so its receipt
+        /// gets the new-mattress page.
+        /// </summary>
+        /// <param name="order">The order, with its lines</param>
+        /// <returns>True when a mattress was bought.</returns>
+        public static bool HasMattress(Order order) =>
+            order.Lines.Any(l => OrderRules.IsItem(l) && l.Category == StatColumn.Mattress && l.Quantity > 0);
+
         #endregion
 
         #region Private Methods
