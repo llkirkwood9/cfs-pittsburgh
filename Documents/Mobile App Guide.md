@@ -368,3 +368,19 @@ On each Android phone or tablet, open the repository's **Releases** page, downlo
 A new release installs over the old one and keeps the device signed in. If the repository is
 private, people need access to it on GitHub to download from Releases; otherwise share the APK
 another way, such as the link on the build's page on expo.dev.
+
+### Updates in the app
+
+The app checks the repository's releases when it opens and when it comes back to the front (at
+most every four hours), and when a newer `app-v` release is out it shows **Update available**.
+Later hides it until the next release; **More > Update available** brings it back.
+
+- **Android:** **Update now** downloads the APK inside the app and opens Android's installer; tap
+  **Install**. The first time, Android asks to allow installs from CFS Sales - turn it on and go
+  back. If the download fails, the notice offers the Releases page instead.
+- **iOS:** the notice appears an hour after the release, once the build has had time to reach
+  TestFlight, and **Open TestFlight** goes straight to the app there.
+
+The check reads GitHub's public releases list, so it needs the repository to stay public.
+Development builds (version `.0`) never ask. Devices on a release from before this feature still
+need one last manual update.
