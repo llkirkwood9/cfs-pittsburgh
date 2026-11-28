@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { FormatCurrency, FormatShortDate, FormatStampDate } from "@shared/Lib/Format";
-import { PrintedInitials } from "@shared/Lib/Orders";
+import { NoWarrantySignatureText, PrintedInitials } from "@shared/Lib/Orders";
 import { MIN_ITEM_ROWS, ROW_PX, ReceiptModel } from "@shared/Lib/Receipt";
 import TermText from "../Elements/TermText";
 import { ChoicesText, LineDiscountText, LineHasDiscount } from "@shared/Lib/Pricing";
@@ -53,6 +53,7 @@ const ReceiptSheet = ({ order }: Props) => {
         showCheckout,
         financing,
         paymentRows,
+        noWarranty,
     } = ReceiptModel(order, settings.terms);
 
     // A sheet always prints on one page. Past what shorter rows can absorb, the whole sheet is
@@ -452,6 +453,15 @@ const ReceiptSheet = ({ order }: Props) => {
                     </p>
                 ))}
             </div>
+
+            {/* A mattress sold without a warranty: the customer signs beneath this */}
+            {noWarranty.length > 0 && (
+                <div className="mt-1 border-2 border-black px-1.5 py-0.5 font-serif text-[9px] leading-tight">
+                    <span className="font-bold underline">NO WARRANTY:</span>{" "}
+                    <span className="font-bold">{noWarranty.join("; ")}.</span>{" "}
+                    {NoWarrantySignatureText}
+                </div>
+            )}
 
             {/* Signature row */}
             <table className="mt-1 w-full border-collapse text-[10px]">

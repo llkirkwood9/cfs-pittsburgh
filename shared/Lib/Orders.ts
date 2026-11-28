@@ -114,6 +114,35 @@ export const WarrantyText = (product: {
     return length ? `Warranty: ${length}` : "Manufacturer warranty";
 };
 
+/**
+ * The mattresses on an order that come with no manufacturer warranty - an item whose stat-sheet
+ * column is Mattress, chosen or included in a bundle, sold without one. The customer is told
+ * plainly when signing, and the sales sheet prints it beside the signature.
+ * @param order The order.
+ * @returns Each such mattress as the customer reads it, e.g. "Queen Hybrid Plush" or "2 x Twin Firm".
+ */
+export const MattressesWithoutWarranty = (order: Order): string[] =>
+    SortLinesForPrint(order.lines ?? [])
+        .filter(
+            (l) =>
+                l.lineType !== "Delivery" &&
+                l.lineType !== "Upcharge" &&
+                l.category === "Mattress" &&
+                !l.hasWarranty &&
+                (l.quantity ?? 1) > 0
+        )
+        .map((l) => {
+            const name =
+                [l.brand, l.size, l.description].filter((p) => p?.trim()).join(" ").trim() ||
+                "Mattress";
+            return `${l.quantity && l.quantity > 1 ? `${l.quantity} x ` : ""}${name}`;
+        });
+
+/** What the customer agrees to by signing when a mattress on the order has no warranty. */
+export const NoWarrantySignatureText =
+    "By signing, I understand and accept that the mattress(es) listed come with NO MANUFACTURER WARRANTY. " +
+    "No warranty claim can be made for them, and all sales are final.";
+
 /** Every statement, in signing order. */
 const ALL_TERMS: SalesTermKey[] = ["customerInfo", "warranty", "dropShip", "advisory"];
 

@@ -2,6 +2,7 @@ import { FormatCurrency } from "./Format";
 import {
     CardFeeWaived,
     FinancingComments,
+    MattressesWithoutWarranty,
     PaidBy,
     PaymentMethodLabels,
     PrintsOnSalesSheet,
@@ -154,5 +155,7 @@ export const ReceiptModel = (order: Order, settingsTerms: SalesTerm[]) => {
         /** Each financing payment's type, number and amount, printed under the comments. */
         financing: FinancingComments(order),
         paymentRows,
+        /** Mattresses sold without a warranty, printed above the signature. */
+        noWarranty: MattressesWithoutWarranty(order),
     };
 };
