@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  Source of NewMattressWhatToExpect.pdf, which is attached to the receipt email of any sale with a
+  mattress. After editing, render it again with headless Chrome or Edge:
+    chrome --headless --no-pdf-header-footer --print-to-pdf=NewMattressWhatToExpect.pdf NewMattressWhatToExpect.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What to Expect When Receiving Your New Mattress</title>
+<style>
+  @page { size: Letter; margin: 0.5in 0.65in; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #1f2933;
+  }
+  header { text-align: center; padding-bottom: 14px; border-bottom: 3px solid #1e3a5f; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 16.5pt; letter-spacing: 0.04em; color: #1e3a5f; text-transform: uppercase; }
+  header p { margin: 6px 0 0; font-size: 12pt; color: #52606d; }
+  h2 {
+    margin: 18px 0 7px; font-size: 12.5pt; color: #1e3a5f;
+    padding-left: 10px; border-left: 4px solid #3b82c4;
+  }
+  p { margin: 0 0 8px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 10px; }
+  .step { border: 1px solid #d9e2ec; border-radius: 8px; padding: 10px 12px; background: #f5f8fb; }
+  .step .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; background: #1e3a5f; color: #fff;
+    font-weight: 700; font-size: 10pt; margin-right: 6px;
+  }
+  .step strong { font-size: 11pt; color: #1e3a5f; }
+  .step p { margin: 6px 0 0; font-size: 9.5pt; }
+  .note { font-size: 9.5pt; color: #52606d; background: #fff8e6; border-left: 3px solid #e0a100; padding: 7px 10px; border-radius: 0 6px 6px 0; }
+  ul.tips { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  ul.tips li { padding-left: 14px; position: relative; }
+  ul.tips li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: #3b82c4; }
+  ul.tips strong { color: #1e3a5f; }
+  .lead { font-weight: 600; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .panel { border-radius: 8px; padding: 10px 12px 12px; text-align: center; }
+  .panel.ok { background: #ecf8f0; border: 1px solid #a8dbb8; }
+  .panel.bad { background: #fdeeee; border: 1px solid #f0b4b4; }
+  .panel .label { font-weight: 700; font-size: 11pt; letter-spacing: 0.03em; }
+  .panel.ok .label { color: #1d7a3e; }
+  .panel.bad .label { color: #b42323; }
+  .panel .sub { font-size: 9pt; color: #52606d; margin-top: 2px; }
+  svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>What to Expect When Receiving Your New Mattress</h1>
+    <p>Congratulations on your new mattress purchase!</p>
+  </header>
+
+  <h2>Setting it up is as easy as 1, 2, 3</h2>
+  <p>If your new mattress is being shipped directly to you:</p>
+  <div class="steps">
+    <div class="step">
+      <span class="num">1</span><strong>Unbox</strong>
+      <p>Slide your roll-packed mattress out of the cardboard box. Don't cut the plastic until it is in its final location.</p>
+    </div>
+    <div class="step">
+      <span class="num">2</span><strong>Unroll</strong>
+      <p>Place your mattress on the foundation and <b>carefully</b> cut open the plastic wrapping.</p>
+    </div>
+    <div class="step">
+      <span class="num">3</span><strong>Expand</strong>
+      <p>Stand back and watch your mattress inflate within minutes!</p>
+    </div>
+  </div>
+  <p class="note">Your mattress will reach its full comfort within 24 to 48 hours. There's no risk of damage if you lounge or sleep on it right away.</p>
+
+  <h2>How can I speed up breaking in a new mattress?</h2>
+  <p>New mattresses take about 30 days or more to break in as your body adjusts &mdash; this is normal. You can speed up the process with these tips:</p>
+  <ul class="tips">
+    <li><strong>Let it breathe:</strong> after setup, leave the mattress uncovered for a few hours, especially if it's latex or foam.</li>
+    <li><strong>Use it often:</strong> sleep on it every night, and spend extra time reading, watching TV or working in bed to help it soften.</li>
+    <li><strong>Add weight:</strong> walk gently on memory foam, or press with your hands and feet on innerspring models, to loosen the materials.</li>
+    <li><strong>Rotate regularly:</strong> every two weeks for the first two months, then every three months after that.</li>
+  </ul>
+
+  <h2>What if my new mattress starts to get body indentations?</h2>
+  <p class="lead">These impressions are normal. They show the comfort layers are conforming to your body, as they are meant to, and are not a sign that anything is wrong with your new mattress.</p>
+  <p>Body impressions can be kept to a minimum by following the rotation schedule above, which spreads wear more evenly. King and queen mattresses may also develop a slight hump in the center where no one sleeps &mdash; this is common. Make sure your bed has proper center support: a lack of support can cause sagging that is not covered under warranty.</p>
+
+  <div class="compare">
+    <div class="panel ok">
+      <div class="label">NORMAL BODY IMPRESSION</div>
+      <svg viewBox="0 0 300 62" aria-label="A mattress with a slight, shallow dip where the body rests">
+        <path d="M10 22 L80 22 C110 22 115 29 150 29 C185 29 190 22 220 22 L290 22 L290 58 L10 58 Z" fill="#c9d6e3" stroke="#1e3a5f" stroke-width="2"/>
+        <line x1="10" y1="22" x2="290" y2="22" stroke="#1d7a3e" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="150" y1="22" x2="150" y2="29" stroke="#1d7a3e" stroke-width="1.5"/>
+        <text x="150" y="50" text-anchor="middle" font-size="10" fill="#1d7a3e" font-family="Segoe UI, Arial, sans-serif">less than 1&#189;&#8243;</text>
+      </svg>
+      <div class="sub">Comfort layers conforming to your body</div>
+    </div>
+    <div class="panel bad">
+      <div class="label">SAGGING &mdash; 1&#189;&#8243; OR GREATER</div>
+      <svg viewBox="0 0 300 62" aria-label="A mattress with a deep dip of an inch and a half or more">
+        <path d="M10 14 L60 14 C100 14 110 40 150 40 C190 40 200 14 240 14 L290 14 L290 58 L10 58 Z" fill="#c9d6e3" stroke="#1e3a5f" stroke-width="2"/>
+        <line x1="10" y1="14" x2="290" y2="14" stroke="#b42323" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="150" y1="14" x2="150" y2="40" stroke="#b42323" stroke-width="1.5"/>
+        <text x="150" y="53" text-anchor="middle" font-size="10" fill="#b42323" font-family="Segoe UI, Arial, sans-serif">1&#189;&#8243; or more</text>
+      </svg>
+      <div class="sub">Check that your bed has proper center support</div>
+    </div>
+  </div>
+</body>
+</html>

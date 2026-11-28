@@ -90,6 +90,8 @@ namespace api.Controllers
             if (OrderRules.IsClosed(order))
                 return BadRequest(new { error = OrderRules.ClosedMessage });
 
+            var noWarrantyBefore = Acknowledgements.MattressesWithoutWarranty(order);
+
             var lineType = Enum.TryParse<OrderLineType>(request.LineType, true, out var parsedType)
                 ? parsedType
                 : OrderLineType.Product;
@@ -261,6 +263,10 @@ namespace api.Controllers
                 if (!added)
                     return NotFound(new { error = "Delivery option not found." });
             }
+
+            // A mattress with no warranty, added after the customer signed: they sign again,
+            // beneath the notice that says so.
+            Acknowledgements.ClearSignatureForNewNoWarranty(order, noWarrantyBefore);
 
             return await SavedAsync(order, OrderChange.Lines);
         }
@@ -724,6 +730,7 @@ namespace api.Controllers
                 return BadRequest(new { error = OrderRules.ClosedMessage });
 
             var line = order.Lines.First(l => l.Id == request.Id.Value);
+            var noWarrantyBefore = Acknowledgements.MattressesWithoutWarranty(order);
 
             if (line.LineType == OrderLineType.Included)
                 return BadRequest(new { error = "This item comes with a bundle. Edit or remove the bundle line instead." });
@@ -797,6 +804,9 @@ namespace api.Controllers
                 line.Description = line.Description.Trim();
                 OrderLines.KeepUpchargePlain(line);
             }
+
+            // More mattresses without a warranty than the customer signed for: they sign again.
+            Acknowledgements.ClearSignatureForNewNoWarranty(order, noWarrantyBefore);
 
             var stockError = await InventoryRules.CheckStockAsync(DB, order);
             if (stockError != null)

@@ -47,6 +47,35 @@ namespace api.Orders
         public static bool HasWarranty(Order order) =>
             order.Lines.Any(l => OrderRules.IsItem(l) && l.HasWarranty);
 
+        /// <summary>
+        /// How many mattresses on the order come with no manufacturer warranty - items in the
+        /// Mattress stat-sheet column, chosen or included in a bundle. The customer's signature
+        /// accepts that, so it is asked for again when this goes up after they have signed.
+        /// </summary>
+        /// <param name="order">Order entity with lines loaded</param>
+        /// <returns>The number of such mattresses.</returns>
+        public static int MattressesWithoutWarranty(Order order) =>
+            order.Lines
+                .Where(l => OrderRules.IsItem(l) && l.Category == StatColumn.Mattress && !l.HasWarranty)
+                .Sum(l => Math.Max(0, l.Quantity));
+
+        /// <summary>
+        /// Takes the customer's signature off an order that now has more mattresses without a
+        /// warranty than when it was signed, so they sign again beneath the no-warranty notice.
+        /// </summary>
+        /// <param name="order">Order entity with lines loaded</param>
+        /// <param name="before">MattressesWithoutWarranty before the change</param>
+        /// <returns>True when the signature was taken off.</returns>
+        public static bool ClearSignatureForNewNoWarranty(Order order, int before)
+        {
+            if (string.IsNullOrWhiteSpace(order.CustomerSignature) || MattressesWithoutWarranty(order) <= before)
+                return false;
+
+            order.CustomerSignature = null;
+            order.SignedDate = null;
+            return true;
+        }
+
         private static bool Applies(string? askWhen, Order order) => askWhen switch
         {
             SalesTerms.Shipped => SomethingShips(order),

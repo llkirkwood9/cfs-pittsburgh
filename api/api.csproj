@@ -21,6 +21,7 @@
     <None Update="Data/CatalogSeed.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <EmbeddedResource Include="Email/Attachments/NewMattressWhatToExpect.pdf" LogicalName="NewMattressWhatToExpect.pdf" />
   </ItemGroup>
 
 </Project>

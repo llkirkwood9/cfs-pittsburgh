@@ -7,6 +7,7 @@ import TermText from "../Elements/TermText";
 import { useSettingsFor } from "@shared/Context/SettingsContext";
 import { useCheckoutAcknowledgements } from "@shared/Hooks/useCheckoutForms";
 import { DetailsSummaryOf } from "@shared/Lib/Checkout";
+import { MattressesWithoutWarranty, NoWarrantySignatureText } from "@shared/Lib/Orders";
 import { TermFor } from "@shared/Models/GeneralSettings";
 import type { Order } from "@shared/Models/Order";
 import { Limits } from "@shared/Lib/Limits";
@@ -110,6 +111,7 @@ const AcknowledgementSheet = ({ order, onSave, onClose }: Props) => {
         finish,
     } = useCheckoutAcknowledgements(order, onSave, onClose);
     const term = TermFor(settings.terms, current.term);
+    const noWarranty = MattressesWithoutWarranty(order);
 
     return (
         <div className="fixed inset-0 z-50 flex flex-col bg-zinc-50 dark:bg-zinc-900">
@@ -189,6 +191,36 @@ const AcknowledgementSheet = ({ order, onSave, onClose }: Props) => {
                                 initialled.
                             </p>
 
+                            {noWarranty.length > 0 && (
+                                <div
+                                    role="alert"
+                                    className="mt-6 rounded-2xl border-4 border-red-600 bg-red-50 p-5 dark:border-red-500 dark:bg-red-950/60"
+                                >
+                                    <div className="flex items-center gap-3 text-red-700 dark:text-red-300">
+                                        <Icon
+                                            icon="fa-solid fa-triangle-exclamation"
+                                            className="text-3xl"
+                                        />
+                                        <h3 className="text-2xl font-extrabold uppercase tracking-wide">
+                                            No warranty
+                                        </h3>
+                                    </div>
+                                    <p className="mt-3 text-lg font-semibold text-red-900 dark:text-red-100">
+                                        {noWarranty.length === 1
+                                            ? "This mattress does not come with a manufacturer warranty:"
+                                            : "These mattresses do not come with a manufacturer warranty:"}
+                                    </p>
+                                    <ul className="mt-2 list-disc pl-6 text-lg text-red-900 dark:text-red-100">
+                                        {noWarranty.map((name, index) => (
+                                            <li key={index}>{name}</li>
+                                        ))}
+                                    </ul>
+                                    <p className="mt-3 text-base font-bold text-red-800 dark:text-red-200">
+                                        {NoWarrantySignatureText}
+                                    </p>
+                                </div>
+                            )}
+
                             <label className="mt-6 block">
                                 <span className="text-base font-semibold text-zinc-800 dark:text-zinc-100">
                                     Print your name
@@ -228,7 +260,7 @@ const AcknowledgementSheet = ({ order, onSave, onClose }: Props) => {
                     />
                     {isSignatureStep ? (
                         <Button
-                            text="Done"
+                            text={noWarranty.length ? "I accept no warranty - Done" : "Done"}
                             icon="fa-solid fa-check"
                             onClick={finish}
                             loading={saving}

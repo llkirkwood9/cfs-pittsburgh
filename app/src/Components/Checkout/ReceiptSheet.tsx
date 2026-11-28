@@ -6,7 +6,7 @@ import { Blank, Cell, FieldLabel, Row, SheetText } from "./SheetTable";
 import { RenderTermText } from "../Elements/TermText";
 import { useSettingsFor } from "@shared/Context/SettingsContext";
 import { FormatCurrency, FormatShortDate, FormatStampDate } from "@shared/Lib/Format";
-import { PrintedInitials } from "@shared/Lib/Orders";
+import { NoWarrantySignatureText, PrintedInitials } from "@shared/Lib/Orders";
 import { ReceiptModel } from "@shared/Lib/Receipt";
 import { ChoicesText, LineDiscountText, LineHasDiscount } from "@shared/Lib/Pricing";
 import { SHEET_WIDTH } from "../../Lib/SheetPdf";
@@ -60,6 +60,7 @@ const ReceiptSheet = ({ order, sheetRef }: Props) => {
         showCheckout,
         financing,
         paymentRows,
+        noWarranty,
     } = ReceiptModel(order, settings.terms);
 
     const addressBlock = (side: "billing" | "delivery") => {
@@ -563,6 +564,29 @@ const ReceiptSheet = ({ order, sheetRef }: Props) => {
                 {initialled("dropShip", PrintedInitials(order, "dropShip"))}
                 {initialled("advisory", PrintedInitials(order, "advisory"))}
             </View>
+
+            {/* A mattress sold without a warranty: the customer signs beneath this */}
+            {noWarranty.length > 0 && (
+                <View
+                    style={{
+                        marginTop: 4,
+                        borderWidth: 2,
+                        borderColor: "#000",
+                        paddingHorizontal: 6,
+                        paddingVertical: 2,
+                    }}
+                >
+                    <SheetText size={9} serif>
+                        <SheetText size={9} serif bold style={{ textDecorationLine: "underline" }}>
+                            NO WARRANTY:
+                        </SheetText>{" "}
+                        <SheetText size={9} serif bold>
+                            {noWarranty.join("; ")}.
+                        </SheetText>{" "}
+                        {NoWarrantySignatureText}
+                    </SheetText>
+                </View>
+            )}
 
             {/* Signature row */}
             <View style={{ marginTop: 4 }}>

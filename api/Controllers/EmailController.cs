@@ -147,8 +147,10 @@ namespace api.Controllers
             var settings = await SettingsStore.LoadAsync(DB, territoryId);
             var (savedSubject, savedBody) = await SettingsStore.LoadReceiptEmailAsync(DB, territoryId);
             var (subject, html, text) = EmailTemplates.ReceiptMessage(order, order.Event, settings, savedBody, savedSubject);
-            var attachment = (EmailTemplates.ReceiptAttachmentName(order), "application/pdf", pdf!);
-            var failure = await TrySendAsync(request, () => email.SendAsync(recipients, subject, html, text, [attachment], fromName: settings.AppName));
+            var attachments = new List<(string, string, byte[])> { (EmailTemplates.ReceiptAttachmentName(order), "application/pdf", pdf!) };
+            if (EmailTemplates.HasMattress(order))
+                attachments.Add((EmailTemplates.MattressGuideAttachmentName, "application/pdf", EmailTemplates.MattressGuidePdf));
+            var failure = await TrySendAsync(request, () => email.SendAsync(recipients, subject, html, text, attachments, fromName: settings.AppName));
             if (failure != null)
                 return failure;
 
