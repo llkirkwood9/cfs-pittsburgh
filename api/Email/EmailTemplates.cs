@@ -219,7 +219,8 @@ namespace api.Email
 
         /// <summary>
         /// Whether a sale includes a mattress - chosen, or included in a bundle - so its receipt
-        /// gets the new-mattress page.
+        /// gets the new-mattress page. An item is a mattress when its product's stat-sheet column
+        /// is Mattress (set per item in the product form), the same rule the stat sheet counts by.
         /// </summary>
         /// <param name="order">The order, with its lines</param>
         /// <returns>True when a mattress was bought.</returns>
