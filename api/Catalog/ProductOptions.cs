@@ -140,7 +140,7 @@ namespace api.Catalog
         {
             var variantIds = product.Variants.Select(v => v.Id).ToList();
             var rows = await db.InventoryStocks
-                .Where(s => variantIds.Contains(s.ProductVariantId) && s.StockKey != "")
+                .Where(s => s.ProductVariantId != null && variantIds.Contains(s.ProductVariantId.Value) && s.StockKey != "")
                 .ToListAsync();
             db.InventoryStocks.RemoveRange(rows.Where(r => StockKeys.Mentions(r.StockKey, optionId)));
         }

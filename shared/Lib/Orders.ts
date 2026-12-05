@@ -115,6 +115,22 @@ export const WarrantyText = (product: {
 };
 
 /**
+ * Whether a line is a mattress sold with no manufacturer warranty. The sales sheet notes it
+ * beneath the line, and the customer accepts it when signing.
+ * @param line The order line.
+ * @returns True for a mattress (chosen or included in a bundle) without a warranty.
+ */
+export const IsMattressWithoutWarranty = (line: OrderLine): boolean =>
+    line.lineType !== "Delivery" &&
+    line.lineType !== "Upcharge" &&
+    line.category === "Mattress" &&
+    !line.hasWarranty &&
+    (line.quantity ?? 1) > 0;
+
+/** The note printed beneath a mattress line sold without a warranty. */
+export const NoWarrantyLineText = "This mattress is sold with no manufacturer warranty.";
+
+/**
  * The mattresses on an order that come with no manufacturer warranty - an item whose stat-sheet
  * column is Mattress, chosen or included in a bundle, sold without one. The customer is told
  * plainly when signing, and the sales sheet prints it beside the signature.
@@ -123,14 +139,7 @@ export const WarrantyText = (product: {
  */
 export const MattressesWithoutWarranty = (order: Order): string[] =>
     SortLinesForPrint(order.lines ?? [])
-        .filter(
-            (l) =>
-                l.lineType !== "Delivery" &&
-                l.lineType !== "Upcharge" &&
-                l.category === "Mattress" &&
-                !l.hasWarranty &&
-                (l.quantity ?? 1) > 0
-        )
+        .filter(IsMattressWithoutWarranty)
         .map((l) => {
             const name =
                 [l.brand, l.size, l.description].filter((p) => p?.trim()).join(" ").trim() ||

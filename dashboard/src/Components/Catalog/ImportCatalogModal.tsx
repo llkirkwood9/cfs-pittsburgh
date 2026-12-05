@@ -5,7 +5,9 @@ import { useCatalogImport } from "@shared/Hooks/useCatalogImport";
 import {
     CatalogFileSummary,
     CatalogImportConfirmWord,
+    CatalogImportKeepInventory,
     CatalogImportModes,
+    CatalogInventorySummary,
 } from "@shared/Lib/CatalogImport";
 import type { CatalogImportMode } from "@shared/Models/CatalogFile";
 
@@ -63,6 +65,7 @@ const ImportCatalogModal = ({ onClose, onRestored }: Props) => {
                             .
                         </li>
                     )}
+                    {CatalogInventorySummary(result) && <li>{CatalogInventorySummary(result)}</li>}
                 </ul>
                 {result.warnings.length > 0 && (
                     <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
@@ -162,6 +165,25 @@ const ImportCatalogModal = ({ onClose, onRestored }: Props) => {
             <div className="mt-4 space-y-2">
                 {CatalogImportModes.map((m) => choice(m.mode, m.title, m.text))}
             </div>
+
+            {mode === "replace" && (
+                <label className="mt-4 flex min-h-[48px] cursor-pointer items-start gap-3 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-700">
+                    <input
+                        type="checkbox"
+                        checked={importer.keepInventory}
+                        onChange={(e) => importer.setKeepInventory(e.target.checked)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-sky-600"
+                    />
+                    <span>
+                        <span className="block text-sm font-medium">
+                            {CatalogImportKeepInventory.label}
+                        </span>
+                        <span className="block text-xs text-zinc-500 dark:text-zinc-400">
+                            {CatalogImportKeepInventory.hint}
+                        </span>
+                    </span>
+                </label>
+            )}
 
             {mode === "replace" && (
                 <label className="mt-4 flex flex-col gap-1">

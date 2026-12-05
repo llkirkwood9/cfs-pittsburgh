@@ -2,6 +2,7 @@ import { FormatCurrency } from "./Format";
 import {
     CardFeeWaived,
     FinancingComments,
+    IsMattressWithoutWarranty,
     MattressesWithoutWarranty,
     PaidBy,
     PaymentMethodLabels,
@@ -61,7 +62,9 @@ export const ReceiptModel = (order: Order, settingsTerms: SalesTerm[]) => {
     // A completed sale shows the wording the customer initialled; anything else, today's.
     const terms: SalesTerm[] = order.terms?.length ? order.terms : settingsTerms;
     const lines: OrderLine[] = SortLinesForPrint(order.lines ?? []).filter(PrintsOnSalesSheet);
-    const noteRows = lines.filter((l) => l.notes).length;
+    // A line's note and a mattress's no-warranty notice each take a row of their own beneath it.
+    const noteRows =
+        lines.filter((l) => l.notes).length + lines.filter(IsMattressWithoutWarranty).length;
     const blanks = Math.max(0, MIN_ITEM_ROWS - lines.length - noteRows);
 
     const rows = Math.max(lines.length + noteRows, MIN_ITEM_ROWS);

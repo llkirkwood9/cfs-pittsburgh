@@ -1,4 +1,4 @@
-import type { CatalogFile, CatalogImportMode } from "../Models/CatalogFile";
+import type { CatalogFile, CatalogImportMode, CatalogImportResult } from "../Models/CatalogFile";
 
 /** What has to be typed before the catalog is cleared and replaced. */
 export const CatalogImportConfirmWord = "REPLACE";
@@ -13,9 +13,30 @@ export const CatalogImportModes: { mode: CatalogImportMode; title: string; text:
     {
         mode: "replace",
         title: "Clear the catalog and replace it",
-        text: "Every product and delivery option, in every territory's catalog, is deleted for good - including ones that have been sold - with their stock counts and inventory history, and so are the financing options when the file has them. Then the catalog is rebuilt from the file. Past sales sheets still print exactly as they were sold.",
+        text: "Every product and delivery option, in every territory's catalog, is deleted for good - including ones that have been sold - and so are the financing options when the file has them. Then the catalog is rebuilt from the file. Past sales sheets still print exactly as they were sold.",
     },
 ];
+
+/** The clear-and-replace option that keeps stock counts and inventory history. */
+export const CatalogImportKeepInventory = {
+    label: "Keep stock counts and inventory history",
+    hint: "Each item in the file that matches one being cleared (same territory, brand, name and size) takes back its count and history. The rest are kept too, and link up when a matching item is added later. Untick to delete them with the catalog.",
+};
+
+/**
+ * What a restore did with the stock counts and inventory history, or null when it had none to keep.
+ * @param result What the restore did.
+ * @returns A sentence, or null.
+ */
+export const CatalogInventorySummary = (result: CatalogImportResult): string | null => {
+    if (result.inventoryKept + result.inventoryRelinked + result.inventoryWaiting === 0) return null;
+    const relinked = `${result.inventoryRelinked} ${result.inventoryRelinked === 1 ? "item" : "items"}`;
+    const waiting =
+        result.inventoryWaiting > 0
+            ? ` ${result.inventoryWaiting} ${result.inventoryWaiting === 1 ? "has" : "have"} no matching item yet and will link up when one is added.`
+            : "";
+    return `Stock counts and inventory history: ${relinked} linked back up.${waiting}`;
+};
 
 /**
  * Reads a catalog file made with Export catalog.

@@ -96,6 +96,9 @@ namespace api.Controllers
             DB.Products.Add(product);
             await DB.SaveChangesAsync();
 
+            // An item back in the catalog after a clear and replace takes back its count and history.
+            await DetachedInventory.RelinkAsync(DB, [product.Id]);
+
             return Ok(await LoadDtoAsync(product.Id));
         }
 
@@ -129,6 +132,7 @@ namespace api.Controllers
                 return BadRequest(new { error = $"This territory's catalog already has {source.Name}. Edit that one instead." });
 
             var (copy, notes) = await CatalogCopy.CopyProductAsync(DB, source.Id, territoryId);
+            await DetachedInventory.RelinkAsync(DB, [copy.Id]);
 
             Trace(TraceEventType.Information, $"{GetCurrentUserName()} copied {source.Name} into territory {territoryId}.");
             return Ok(new ProductCopyResultDto { Product = await LoadDtoAsync(copy.Id), Notes = notes });
@@ -333,6 +337,10 @@ namespace api.Controllers
                 await ProductOptions.ReplaceAsync(DB, product, request.Options);
 
             await DB.SaveChangesAsync();
+
+            // A size (or choice) renamed to match one a clear and replace kept takes back its count
+            // and history.
+            await DetachedInventory.RelinkAsync(DB, [product.Id]);
 
             return Ok(await LoadDtoAsync(product.Id));
         }

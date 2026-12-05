@@ -205,20 +205,20 @@ namespace api.Catalog
                 var deliveryIds = batch.DeliveryOptions.ToDictionary(d => d.Key, d => d.Value.Entity!.Id);
 
                 var stock = await db.InventoryStocks
-                    .Where(s => s.TerritoryId == territory.Id && globalVariantIds.Contains(s.ProductVariantId))
+                    .Where(s => s.TerritoryId == territory.Id && s.ProductVariantId != null && globalVariantIds.Contains(s.ProductVariantId.Value))
                     .ToListAsync();
                 foreach (var row in stock)
                 {
-                    row.ProductVariantId = variantIds[row.ProductVariantId];
+                    row.ProductVariantId = variantIds[row.ProductVariantId!.Value];
                     row.StockKey = RemapKey(row.StockKey, optionIds, choiceIds);
                 }
 
                 var history = await db.InventoryAdjustments
-                    .Where(a => a.TerritoryId == territory.Id && globalVariantIds.Contains(a.ProductVariantId))
+                    .Where(a => a.TerritoryId == territory.Id && a.ProductVariantId != null && globalVariantIds.Contains(a.ProductVariantId.Value))
                     .ToListAsync();
                 foreach (var row in history)
                 {
-                    row.ProductVariantId = variantIds[row.ProductVariantId];
+                    row.ProductVariantId = variantIds[row.ProductVariantId!.Value];
                     row.StockKey = RemapKey(row.StockKey, optionIds, choiceIds);
                 }
 

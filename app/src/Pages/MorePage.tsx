@@ -7,13 +7,19 @@ import SizeGuideModal from "../Components/Elements/SizeGuideModal";
 import Text from "../Components/Elements/Text";
 import ChangePasswordModal from "../Components/Navbar/ChangePasswordModal";
 import { useAuth } from "@shared/Context/AuthContext";
-import { Initials, UserRoleLabels } from "@shared/Models/User";
+import { HasRole, Initials, UserRoleLabels } from "@shared/Models/User";
 import { useTheme } from "../Hooks/UseTheme";
 import { ThemeChoices } from "@shared/Lib/Themes";
 import { cx } from "../Lib/ClassNames";
-import { GetServerUrl } from "../Lib/Server";
 import { ScreenLinks } from "../Lib/ScreenLinks";
-import { ShowUpdate, useAppUpdate } from "../Lib/AppUpdate";
+import {
+    CanCheckForUpdate,
+    CanUpdateInApp,
+    CheckForUpdateNow,
+    ShowUpdate,
+    TestUpdate,
+    useAppUpdate,
+} from "../Lib/AppUpdate";
 import { APP_VERSION } from "../Lib/Version";
 import { CanOpen, MenuIcons, MenuScreens, Screens } from "@shared/Lib/Screens";
 
@@ -92,6 +98,13 @@ const MorePage = () => {
     const [showSizes, setShowSizes] = useState<boolean>(false);
     const [changingPassword, setChangingPassword] = useState<boolean>(false);
     const update = useAppUpdate();
+    const isSystemAdmin = HasRole(user?.role, "SystemAdmin");
+    const checkLabel =
+        update.check === "checking"
+            ? "Checking for updates..."
+            : update.check === "current"
+              ? "Up to date - check again"
+              : "Check for updates";
 
     const visible = items.filter((item) => CanOpen(item.screen, user?.role));
 
@@ -119,17 +132,6 @@ const MorePage = () => {
                         </Text>
                     </View>
                 </View>
-
-                {update.available && (
-                    <Group>
-                        <Row
-                            icon="fa-solid fa-circle-arrow-up"
-                            label={`Update available - version ${update.available.version}`}
-                            onPress={ShowUpdate}
-                            last
-                        />
-                    </Group>
-                )}
 
                 {visible.length > 0 && (
                     <Group>
@@ -184,6 +186,44 @@ const MorePage = () => {
                     </View>
                 </Group>
 
+                {CanUpdateInApp &&
+                    ((update.available && !update.available.test) ||
+                        CanCheckForUpdate() ||
+                        isSystemAdmin) && (
+                        <Group title="App updates">
+                            {update.available && !update.available.test ? (
+                                <Row
+                                    icon="fa-solid fa-circle-arrow-up"
+                                    label={`Update available - version ${update.available.version}`}
+                                    onPress={ShowUpdate}
+                                    last={!isSystemAdmin}
+                                />
+                            ) : (
+                                CanCheckForUpdate() && (
+                                    <Row
+                                        icon="fa-solid fa-rotate"
+                                        label={checkLabel}
+                                        onPress={() => void CheckForUpdateNow()}
+                                        last={!isSystemAdmin}
+                                    />
+                                )
+                            )}
+                            {isSystemAdmin && (
+                                <Row
+                                    icon="fa-solid fa-flask"
+                                    label="Test the update"
+                                    onPress={() => void TestUpdate()}
+                                    last
+                                />
+                            )}
+                        </Group>
+                    )}
+                {CanUpdateInApp && update.check === "offline" && (
+                    <Text className="-mt-4 px-4 text-xs text-red-700 dark:text-red-400">
+                        Couldn&apos;t reach GitHub. Check the connection and try again.
+                    </Text>
+                )}
+
                 <Group title="Account">
                     <Row
                         icon="fa-solid fa-key"
@@ -201,7 +241,6 @@ const MorePage = () => {
 
                 <Text className="px-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     Version {APP_VERSION}
-                    {"\n"}Server: {GetServerUrl()}
                 </Text>
             </View>
 

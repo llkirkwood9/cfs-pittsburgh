@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using api.Data;
 using api.Dtos;
+using api.Inventory;
 using api.Models;
 using api.Utils;
 
@@ -211,7 +212,10 @@ namespace api.Catalog
         /// <exception cref="CatalogImportException">The file can't be restored.</exception>
         /// <param name="intoTerritoryId">The territory for items the file doesn't name one for (or
         /// names one that isn't here): the one in view, or else the first</param>
-        public static async Task<CatalogImportResultDto> ImportAsync(ApplicationDbContext db, CatalogFileDto file, bool replace, int? intoTerritoryId)
+        /// <param name="keepInventory">With replace, true to keep stock counts and inventory
+        /// history for the items the file brings back (and for any matching item added later)
+        /// rather than deleting them</param>
+        public static async Task<CatalogImportResultDto> ImportAsync(ApplicationDbContext db, CatalogFileDto file, bool replace, int? intoTerritoryId, bool keepInventory = true)
         {
             var problem = Validate(file);
             if (problem != null)
@@ -221,7 +225,7 @@ namespace api.Catalog
             await using var transaction = await db.Database.BeginTransactionAsync();
 
             if (replace)
-                (result.ProductsRemoved, result.DeliveryOptionsRemoved) = await PermanentDelete.CatalogAsync(db);
+                (result.ProductsRemoved, result.DeliveryOptionsRemoved, result.InventoryKept) = await PermanentDelete.CatalogAsync(db, keepInventory);
 
             var territories = await db.Territories.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
             var fallback = territories.FirstOrDefault(t => t.Id == intoTerritoryId) ?? territories.FirstOrDefault()
@@ -291,6 +295,10 @@ namespace api.Catalog
             // Bundles last, once every product they can name is in place.
             ApplyBundles(existing.Concat(imported.Select(i => i.Product)).Distinct().ToList(), imported, territories, result);
             await db.SaveChangesAsync();
+
+            // Counts and history kept by this clear and replace (or an earlier one) go back to the
+            // items in the file that match them.
+            (result.InventoryRelinked, result.InventoryWaiting) = await DetachedInventory.RelinkAsync(db);
 
             await transaction.CommitAsync();
             return result;

@@ -19,9 +19,10 @@ namespace api.Models
         public int? TerritoryId { get; set; }
 
         /// <summary>
-        /// FK to the variant whose count changed
+        /// FK to the variant whose count changed. Null only while the history is kept detached,
+        /// after a clear and replace removed its size (see the Detached fields and DetachedInventory).
         /// </summary>
-        public int ProductVariantId { get; set; }
+        public int? ProductVariantId { get; set; }
 
         /// <summary>
         /// Which combination of counted choices changed, e.g. "5:12"; empty for stock kept per size
@@ -90,5 +91,37 @@ namespace api.Models
         /// When the change was made
         /// </summary>
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        /// <summary>
+        /// While detached: the brand of the item it was for. The Detached fields are set only while
+        /// ProductVariantId is null, and name the item so a matching one can take the history back.
+        /// </summary>
+        [MaxLength(100)]
+        public string? DetachedBrand { get; set; }
+
+        /// <summary>
+        /// While detached: the product name of the item it was for
+        /// </summary>
+        [MaxLength(150)]
+        public string? DetachedName { get; set; }
+
+        /// <summary>
+        /// While detached: the size it was for
+        /// </summary>
+        [MaxLength(50)]
+        public string? DetachedSize { get; set; }
+
+        /// <summary>
+        /// While detached: the size's configuration; empty for none
+        /// </summary>
+        [MaxLength(100)]
+        public string? DetachedConfiguration { get; set; }
+
+        /// <summary>
+        /// While detached: the counted choices by name, e.g. "Color=Gray|Pattern=Striped"; empty for
+        /// stock kept per size
+        /// </summary>
+        [MaxLength(1200)]
+        public string? DetachedChoices { get; set; }
     }
 }

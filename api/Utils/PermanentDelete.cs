@@ -1,4 +1,5 @@
 using api.Data;
+using api.Inventory;
 using api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -126,8 +127,8 @@ namespace api.Utils
                 .Where(c => variantIds.Contains(c.ComponentVariantId) || variantIds.Contains(c.BundleVariantId))
                 .ExecuteDeleteAsync();
 
-            await db.InventoryAdjustments.Where(a => variantIds.Contains(a.ProductVariantId)).ExecuteDeleteAsync();
-            await db.InventoryStocks.Where(st => variantIds.Contains(st.ProductVariantId)).ExecuteDeleteAsync();
+            await db.InventoryAdjustments.Where(a => a.ProductVariantId != null && variantIds.Contains(a.ProductVariantId.Value)).ExecuteDeleteAsync();
+            await db.InventoryStocks.Where(st => st.ProductVariantId != null && variantIds.Contains(st.ProductVariantId.Value)).ExecuteDeleteAsync();
             await db.ProductDeliveryOptions.Where(d => d.ProductId == productId).ExecuteDeleteAsync();
             await db.ProductVariants.Where(v => v.ProductId == productId).ExecuteDeleteAsync();
             await db.Products.Where(p => p.Id == productId).ExecuteDeleteAsync();
@@ -157,13 +158,18 @@ namespace api.Utils
 
         /// <summary>
         /// Clears the whole catalog: every product and delivery option, sold or not, with their
-        /// sizes, selections, bundles, stock counts and inventory history, in every territory. Past
-        /// sales keep every line as printed but lose the links. Joins the caller's transaction when
-        /// there is one, so a restore can clear and refill the catalog in one go.
+        /// sizes, selections and bundles, in every territory. Past sales keep every line as printed
+        /// but lose the links. Stock counts and inventory history are kept detached when asked
+        /// (see DetachedInventory), for matching items to take back; otherwise they go too. Joins
+        /// the caller's transaction when there is one, so a restore can clear and refill the
+        /// catalog in one go.
         /// </summary>
         /// <param name="db">EF context</param>
-        /// <returns>How many products and delivery options were deleted.</returns>
-        public static async Task<(int Products, int DeliveryOptions)> CatalogAsync(ApplicationDbContext db)
+        /// <param name="keepInventory">True to keep stock counts and inventory history detached
+        /// rather than deleting them</param>
+        /// <returns>How many products and delivery options were deleted, and how many sizes had
+        /// their count or history kept.</returns>
+        public static async Task<(int Products, int DeliveryOptions, int InventoryKept)> CatalogAsync(ApplicationDbContext db, bool keepInventory = false)
         {
             await using var transaction = db.Database.CurrentTransaction == null
                 ? await db.Database.BeginTransactionAsync()
@@ -177,8 +183,19 @@ namespace api.Utils
                 .ExecuteUpdateAsync(s => s.SetProperty(l => l.DeliveryOptionId, (int?)null));
 
             await db.ProductVariantComponents.ExecuteDeleteAsync();
-            await db.InventoryAdjustments.ExecuteDeleteAsync();
-            await db.InventoryStocks.ExecuteDeleteAsync();
+
+            // Detached rows link to no size, so deleting the sizes below leaves them be.
+            var kept = 0;
+            if (keepInventory)
+            {
+                kept = await DetachedInventory.DetachAllAsync(db);
+            }
+            else
+            {
+                await db.InventoryAdjustments.ExecuteDeleteAsync();
+                await db.InventoryStocks.ExecuteDeleteAsync();
+            }
+
             await db.ProductDeliveryOptions.ExecuteDeleteAsync();
             await db.ProductOptionChoices.ExecuteDeleteAsync();
             await db.ProductOptions.ExecuteDeleteAsync();
@@ -189,7 +206,7 @@ namespace api.Utils
             if (transaction != null)
                 await transaction.CommitAsync();
 
-            return (products, deliveryOptions);
+            return (products, deliveryOptions, kept);
         }
 
         #endregion

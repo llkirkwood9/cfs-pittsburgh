@@ -45,7 +45,7 @@ namespace api.Inventory
             var onHand = await InventoryRules.OnHandAsync(db, territoryId, ids);
 
             var lastChanged = await db.InventoryAdjustments
-                .Where(a => a.TerritoryId == territoryId && ids.Contains(a.ProductVariantId))
+                .Where(a => a.TerritoryId == territoryId && a.ProductVariantId != null && ids.Contains(a.ProductVariantId.Value))
                 .GroupBy(a => new { a.ProductVariantId, a.StockKey })
                 .Select(g => new { g.Key.ProductVariantId, g.Key.StockKey, At = g.Max(a => a.CreatedAt) })
                 .ToListAsync();
@@ -54,7 +54,7 @@ namespace api.Inventory
                 ? []
                 : await db.InventoryAdjustments
                     .Where(a => a.EventId == eventId
-                                && ids.Contains(a.ProductVariantId)
+                                && a.ProductVariantId != null && ids.Contains(a.ProductVariantId.Value)
                                 && (a.Kind == InventoryChangeKind.Sale || a.Kind == InventoryChangeKind.Return))
                     .GroupBy(a => new { a.ProductVariantId, a.StockKey })
                     .Select(g => new { g.Key.ProductVariantId, g.Key.StockKey, Net = g.Sum(a => a.Change) })
@@ -66,7 +66,7 @@ namespace api.Inventory
                 : await db.InventoryAdjustments
                     .AsNoTracking()
                     .Where(a => a.EventId == eventId
-                                && ids.Contains(a.ProductVariantId)
+                                && a.ProductVariantId != null && ids.Contains(a.ProductVariantId.Value)
                                 && (a.Kind == InventoryChangeKind.Count || a.Kind == InventoryChangeKind.OpeningCount))
                     .ToListAsync();
 

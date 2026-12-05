@@ -15,6 +15,8 @@ export const useCatalogImport = (onClose: () => void, onRestored: () => void) =>
     const [fileName, setFileName] = useState<string>("");
     const [fileProblem, setFileProblem] = useState<string | null>(null);
     const [mode, setMode] = useState<CatalogImportMode>("update");
+    // Kept unless unticked, so a clear and replace never loses counts by accident.
+    const [keepInventory, setKeepInventory] = useState<boolean>(true);
     const [typed, setTyped] = useState<string>("");
     const [busy, setBusy] = useState<boolean>(false);
     const [result, setResult] = useState<CatalogImportResult | null>(null);
@@ -39,7 +41,7 @@ export const useCatalogImport = (onClose: () => void, onRestored: () => void) =>
     const restore = async () => {
         if (!file || locked) return;
         setBusy(true);
-        const done = await ImportCatalog(file, mode);
+        const done = await ImportCatalog(file, mode, keepInventory);
         setBusy(false);
         if (!done) return;
         setResult(done);
@@ -58,6 +60,8 @@ export const useCatalogImport = (onClose: () => void, onRestored: () => void) =>
         readFile,
         mode,
         setMode,
+        keepInventory,
+        setKeepInventory,
         typed,
         setTyped,
         locked,

@@ -6,7 +6,12 @@ import { Blank, Cell, FieldLabel, Row, SheetText } from "./SheetTable";
 import { RenderTermText } from "../Elements/TermText";
 import { useSettingsFor } from "@shared/Context/SettingsContext";
 import { FormatCurrency, FormatShortDate, FormatStampDate } from "@shared/Lib/Format";
-import { NoWarrantySignatureText, PrintedInitials } from "@shared/Lib/Orders";
+import {
+    IsMattressWithoutWarranty,
+    NoWarrantyLineText,
+    NoWarrantySignatureText,
+    PrintedInitials,
+} from "@shared/Lib/Orders";
 import { ReceiptModel } from "@shared/Lib/Receipt";
 import { ChoicesText, LineDiscountText, LineHasDiscount } from "@shared/Lib/Pricing";
 import { SHEET_WIDTH } from "../../Lib/SheetPdf";
@@ -462,6 +467,20 @@ const ReceiptSheet = ({ order, sheetRef }: Props) => {
                                 "right"
                             )}
                         </Row>
+                        {IsMattressWithoutWarranty(line) ? (
+                            <Row>
+                                <Cell width={COLUMNS.brand} />
+                                <Cell width={COLUMNS.size} />
+                                <Cell flex={1} style={{ paddingLeft: 16 }}>
+                                    <SheetText size={rowFont}>
+                                        <SheetText size={8} bold>
+                                            NO WARRANTY:{" "}
+                                        </SheetText>
+                                        {NoWarrantyLineText}
+                                    </SheetText>
+                                </Cell>
+                            </Row>
+                        ) : null}
                         {line.notes ? (
                             <Row>
                                 <Cell width={COLUMNS.brand} />

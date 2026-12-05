@@ -61,8 +61,8 @@ namespace api.Inventory
             ApplicationDbContext db, int territoryId, IReadOnlyCollection<int> variantIds)
         {
             var rows = await db.InventoryStocks.AsNoTracking()
-                .Where(s => s.TerritoryId == territoryId && variantIds.Contains(s.ProductVariantId))
-                .Select(s => new { s.ProductVariantId, s.StockKey, s.QuantityOnHand })
+                .Where(s => s.TerritoryId == territoryId && s.ProductVariantId != null && variantIds.Contains(s.ProductVariantId.Value))
+                .Select(s => new { ProductVariantId = s.ProductVariantId!.Value, s.StockKey, s.QuantityOnHand })
                 .ToListAsync();
             return rows.ToDictionary(s => (s.ProductVariantId, s.StockKey), s => s.QuantityOnHand);
         }
@@ -255,10 +255,13 @@ namespace api.Inventory
         public static async Task RestoreForOrderAsync(
             ApplicationDbContext db, Order order, int territoryId, int? userId, string? userName, string reason)
         {
+            // History kept detached by a clear and replace has no size to put stock back on until a
+            // matching item takes it back, so it is left out.
             var outstanding = await db.InventoryAdjustments
                 .Where(a => a.OrderId == order.Id
+                            && a.ProductVariantId != null
                             && (a.Kind == InventoryChangeKind.Sale || a.Kind == InventoryChangeKind.Return))
-                .GroupBy(a => new { a.ProductVariantId, a.TerritoryId, a.StockKey })
+                .GroupBy(a => new { ProductVariantId = a.ProductVariantId!.Value, a.TerritoryId, a.StockKey })
                 .Select(g => new { g.Key.ProductVariantId, g.Key.TerritoryId, g.Key.StockKey, Net = g.Sum(a => a.Change) })
                 .Where(x => x.Net < 0)
                 .ToListAsync();

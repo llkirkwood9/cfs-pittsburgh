@@ -93,5 +93,11 @@ export interface CatalogImportResult {
     financeOptionsAdded: number;
     financeOptionsUpdated: number;
     financeOptionsRemoved: number;
+    /** Sizes whose stock count or history a clear and replace kept. */
+    inventoryKept: number;
+    /** Kept counts and history linked to a matching item in the file. */
+    inventoryRelinked: number;
+    /** Kept counts and history waiting for a matching item to be added. */
+    inventoryWaiting: number;
     warnings: string[];
 }

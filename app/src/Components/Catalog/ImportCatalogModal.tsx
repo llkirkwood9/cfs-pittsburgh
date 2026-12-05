@@ -1,5 +1,6 @@
 import { Pressable, TextInput, View } from "react-native";
 import Button from "../Elements/Button";
+import Checkbox from "../Elements/Checkbox";
 import Icon from "../Elements/Icon";
 import Modal from "../Elements/Modal";
 import Text from "../Elements/Text";
@@ -9,7 +10,9 @@ import { useCatalogImport } from "@shared/Hooks/useCatalogImport";
 import {
     CatalogFileSummary,
     CatalogImportConfirmWord,
+    CatalogImportKeepInventory,
     CatalogImportModes,
+    CatalogInventorySummary,
 } from "@shared/Lib/CatalogImport";
 import type { CatalogImportMode } from "@shared/Models/CatalogFile";
 
@@ -68,6 +71,9 @@ const ImportCatalogModal = ({ onClose, onRestored }: Props) => {
                                 `, ${result.financeOptionsUpdated} updated`}
                             .
                         </Text>
+                    )}
+                    {CatalogInventorySummary(result) && (
+                        <Text>{CatalogInventorySummary(result)}</Text>
                     )}
                 </View>
                 {result.warnings.length > 0 && (
@@ -180,6 +186,16 @@ const ImportCatalogModal = ({ onClose, onRestored }: Props) => {
             <View className="mt-4 gap-2">
                 {CatalogImportModes.map((m) => choice(m.mode, m.title, m.text))}
             </View>
+
+            {mode === "replace" && (
+                <Checkbox
+                    label={CatalogImportKeepInventory.label}
+                    hint={CatalogImportKeepInventory.hint}
+                    checked={importer.keepInventory}
+                    onChange={importer.setKeepInventory}
+                    className="mt-4"
+                />
+            )}
 
             {mode === "replace" && (
                 <View className="mt-4 gap-1">

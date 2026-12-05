@@ -68,10 +68,16 @@ namespace api.Controllers
                 if (request.Catalog == null || request.Mode is not ("update" or "replace"))
                     return BadRequest(new { error = "Missing parameter." });
 
-                var result = await CatalogTransfer.ImportAsync(DB, request.Catalog, request.Mode == "replace", Scope.TerritoryId);
+                var keepInventory = request.KeepInventory ?? true;
+                var result = await CatalogTransfer.ImportAsync(DB, request.Catalog, request.Mode == "replace", Scope.TerritoryId, keepInventory);
 
                 Trace(TraceEventType.Information,
-                    $"Catalog {request.Mode} by {GetCurrentUserName()}: {result.ProductsAdded} added, {result.ProductsUpdated} updated, {result.ProductsRemoved} removed.");
+                    $"Catalog {request.Mode} by {GetCurrentUserName()}: {result.ProductsAdded} added, {result.ProductsUpdated} updated, {result.ProductsRemoved} removed"
+                    + (request.Mode == "replace"
+                        ? keepInventory
+                            ? $"; inventory kept for {result.InventoryKept} sizes, {result.InventoryRelinked} linked back up, {result.InventoryWaiting} waiting."
+                            : "; inventory counts and history deleted."
+                        : "."));
 
                 return Ok(result);
             }

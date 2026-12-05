@@ -412,6 +412,13 @@ namespace api.Dtos
         public string? Mode { get; set; }
 
         /// <summary>
+        /// With "replace": true to keep stock counts and inventory history, for the items the file
+        /// brings back (and any matching item added later) to take back; false to delete them with
+        /// the catalog. Kept when left out, as by an older copy of the apps.
+        /// </summary>
+        public bool? KeepInventory { get; set; }
+
+        /// <summary>
         /// The file's contents
         /// </summary>
         public CatalogFileDto? Catalog { get; set; }
@@ -466,6 +473,22 @@ namespace api.Dtos
         /// Financing options deleted by a clear and replace
         /// </summary>
         public int FinanceOptionsRemoved { get; set; }
+
+        /// <summary>
+        /// Sizes (and combinations of counted choices) whose stock count or inventory history a
+        /// clear and replace kept
+        /// </summary>
+        public int InventoryKept { get; set; }
+
+        /// <summary>
+        /// Kept counts and history linked to a matching item in the file
+        /// </summary>
+        public int InventoryRelinked { get; set; }
+
+        /// <summary>
+        /// Kept counts and history with no matching item yet; they link up when one is added
+        /// </summary>
+        public int InventoryWaiting { get; set; }
 
         /// <summary>
         /// Anything in the file that could not be brought in, e.g. a bundle naming an item that

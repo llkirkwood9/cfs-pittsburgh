@@ -30,7 +30,7 @@ const UpdateDialog = () => {
 
     return (
         <Modal
-            title="Update available"
+            title={available.test ? "Test the update" : "Update available"}
             onClose={DismissUpdate}
             dismissible={!busy}
             footer={
@@ -73,6 +73,14 @@ const UpdateDialog = () => {
                         This device has {APP_VERSION}.
                     </Text>
                 </View>
+
+                {available.test && (
+                    <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        This is a test, offering the newest release even though it isn&apos;t newer
+                        than this device&apos;s. Installing the same version reinstalls it; Android
+                        won&apos;t install an older one over a newer one.
+                    </Text>
+                )}
 
                 {android ? (
                     <Text className="text-sm text-zinc-600 dark:text-zinc-400">

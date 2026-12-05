@@ -1,7 +1,12 @@
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { FormatCurrency, FormatShortDate, FormatStampDate } from "@shared/Lib/Format";
-import { NoWarrantySignatureText, PrintedInitials } from "@shared/Lib/Orders";
+import {
+    IsMattressWithoutWarranty,
+    NoWarrantyLineText,
+    NoWarrantySignatureText,
+    PrintedInitials,
+} from "@shared/Lib/Orders";
 import { MIN_ITEM_ROWS, ROW_PX, ReceiptModel } from "@shared/Lib/Receipt";
 import TermText from "../Elements/TermText";
 import { ChoicesText, LineDiscountText, LineHasDiscount } from "@shared/Lib/Pricing";
@@ -336,6 +341,18 @@ const ReceiptSheet = ({ order }: Props) => {
                                         : FormatCurrency(line.lineTotal)}
                                 </td>
                             </tr>
+                            {IsMattressWithoutWarranty(line) && (
+                                <tr style={{ ...rowStyle, height: "auto" }}>
+                                    <td className={itemCell} />
+                                    <td className={itemCell} />
+                                    <td className={`${itemCell} pl-4`} colSpan={7}>
+                                        <span className="text-[8px] font-bold uppercase">
+                                            No warranty:{" "}
+                                        </span>
+                                        {NoWarrantyLineText}
+                                    </td>
+                                </tr>
+                            )}
                             {line.notes && (
                                 <tr style={{ ...rowStyle, height: "auto" }}>
                                     <td className={itemCell} />
